@@ -6,6 +6,7 @@ using ECommons;
 using ECommons.Automation;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using PartyFinderTweaks.Windows;
+using System;
 using static ECommons.GenericHelpers;
 
 namespace PartyFinderTweaks;
@@ -64,9 +65,14 @@ public sealed class Plugin : IDalamudPlugin
 
     public void ToggleConfigUI() => ConfigWindow.Toggle();
 
+    private long pfThrottleTime = Environment.TickCount64;
+    private readonly long pfRefreshSeconds = 1;
+
     private unsafe void RefreshPF(IFramework framework)
     {
         if (!Configuration.IsPressF5RefreshingPF)
+            return;
+        if (!(Environment.TickCount64 >= pfThrottleTime))
             return;
         if (TryGetAddonByName<AtkUnitBase>("LookingForGroup", out var addon) && addon is not null && addon->IsVisible)
         {
@@ -74,6 +80,7 @@ public sealed class Plugin : IDalamudPlugin
 
             if (IsKeyPressed(ECommons.Interop.LimitedKeys.F5))
             {
+                pfThrottleTime = Environment.TickCount64 + (pfRefreshSeconds * 1000);
                 Callback.Fire(addon, true, 17);
             }
         }

@@ -1,40 +1,40 @@
-using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Command;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
-using PartyFinderTweaks.Utils;
+using Dalamud.Plugin.Services;
+using ECommons;
+using ECommons.Automation;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 using PartyFinderTweaks.Windows;
-using System.IO;
+using static ECommons.GenericHelpers;
 
 namespace PartyFinderTweaks;
 
 public sealed class Plugin : IDalamudPlugin
 {
-    internal Hooks Hooks;
-
     private const string CommandName = "/pftweaks";
 
     public Configuration Configuration { get; init; }
 
     public readonly WindowSystem WindowSystem = new("PartyFinderTweaks");
     private ConfigWindow ConfigWindow { get; init; }
+    public IDalamudPluginInterface PluginInterface { get; init; }
 
-    public Plugin()
+    public Plugin(IDalamudPluginInterface pluginInterface)
     {
+        PluginInterface = pluginInterface;
+        Service.Initialize(pluginInterface);
+        ECommonsMain.Init(pluginInterface, this, Module.All);
+
         Configuration = Service.PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
 
-        // you might normally want to embed resources and load them from the manifest stream
-        var goatImagePath = Path.Combine(Service.PluginInterface.AssemblyLocation.Directory?.FullName!, "goat.png");
-
         ConfigWindow = new ConfigWindow(this);
-
-        Hooks = new Hooks(this);
 
         WindowSystem.AddWindow(ConfigWindow);
 
         Service.CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
         {
-            HelpMessage = "A useful message to display in /xlhelp"
+            HelpMessage = "/pftweaks Change settings."
         });
 
         Service.PluginInterface.UiBuilder.Draw += DrawUI;
@@ -43,18 +43,19 @@ public sealed class Plugin : IDalamudPlugin
         // to toggle the display status of the configuration ui
         Service.PluginInterface.UiBuilder.OpenConfigUi += ToggleConfigUI;
 
-        EnablePartyFinderWatcher();
+        Service.Framework.Update += RefreshPF;
     }
 
     public void Dispose()
     {
+        Service.Framework.Update -= RefreshPF;
+        ECommonsMain.Dispose();
+
         WindowSystem.RemoveAllWindows();
 
         ConfigWindow.Dispose();
 
         Service.CommandManager.RemoveHandler(CommandName);
-
-        DisablePartyFinderWatcher();
     }
 
     private void OnCommand(string command, string args) => ToggleConfigUI();
@@ -63,7 +64,18 @@ public sealed class Plugin : IDalamudPlugin
 
     public void ToggleConfigUI() => ConfigWindow.Toggle();
 
-    public void EnablePartyFinderWatcher() => Service.AddonLifeCycle.RegisterListener(AddonEvent.PostDraw, "PvpReward", Hooks.OnPostSetup);
-    public void DisablePartyFinderWatcher() => Service.AddonLifeCycle.UnregisterListener(AddonEvent.PostDraw, "PvpReward", Hooks.OnPostSetup);
+    private unsafe void RefreshPF(IFramework framework)
+    {
+        if (!Configuration.IsPressF5RefreshingPF)
+            return;
+        if (TryGetAddonByName<AtkUnitBase>("LookingForGroup", out var addon) && addon is not null && addon->IsVisible)
+        {
+            var refreshBtn = addon->UldManager.SearchNodeById(47)->GetAsAtkComponentButton();
 
+            if (IsKeyPressed(ECommons.Interop.LimitedKeys.F5))
+            {
+                Callback.Fire(addon, true, 17);
+            }
+        }
+    }
 }

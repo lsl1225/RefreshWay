@@ -1,7 +1,7 @@
 {
     "Author": "lsl1225",
     "Name": "Party Finder Tweaks",
-    "Punchline": "A short one-liner that shows up in /xlplugins.",
-    "Description": "A description that shows up in /xlplugins. List any major slash-command(s).",
+    "Punchline": "Various QoL changes in Party Finder",
+    "Description": "Various QoL changes in Party Finder",
     "ApplicableVersion": "any"
 }

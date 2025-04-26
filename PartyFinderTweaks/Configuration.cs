@@ -2,7 +2,7 @@ using Dalamud.Configuration;
 using Dalamud.Plugin;
 using System;
 
-namespace PartyFinderTweaks;
+namespace MatchaTweaks;
 
 [Serializable]
 public class Configuration : IPluginConfiguration
@@ -10,6 +10,7 @@ public class Configuration : IPluginConfiguration
     public int Version { get; set; } = 0;
 
     public bool IsPressF5RefreshingPF { get; set; } = true;
+    public bool WksAutoInitiate { get; set; } = false;
 
     // the below exist just to make saving less cumbersome
     public void Save()

@@ -4,20 +4,21 @@ using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using ECommons;
 using ECommons.Automation;
+using ECommons.Automation.UIInput;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using PartyFinderTweaks.Windows;
+using MatchaTweaks.Windows;
 using System;
 using static ECommons.GenericHelpers;
 
-namespace PartyFinderTweaks;
+namespace MatchaTweaks;
 
 public sealed class Plugin : IDalamudPlugin
 {
-    private const string CommandName = "/pftweaks";
+    private const string CommandName = "/mtweaks";
 
     public Configuration Configuration { get; init; }
 
-    public readonly WindowSystem WindowSystem = new("PartyFinderTweaks");
+    public readonly WindowSystem WindowSystem = new("MatchaTweaks");
     private ConfigWindow ConfigWindow { get; init; }
     public IDalamudPluginInterface PluginInterface { get; init; }
 
@@ -35,7 +36,7 @@ public sealed class Plugin : IDalamudPlugin
 
         Service.CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
         {
-            HelpMessage = "/pftweaks Change settings."
+            HelpMessage = "/mtweaks Change settings."
         });
 
         Service.PluginInterface.UiBuilder.Draw += DrawUI;
@@ -45,11 +46,14 @@ public sealed class Plugin : IDalamudPlugin
         Service.PluginInterface.UiBuilder.OpenConfigUi += ToggleConfigUI;
 
         Service.Framework.Update += RefreshPF;
+        Service.Framework.Update += WKSAutoInitiate;
     }
 
     public void Dispose()
     {
         Service.Framework.Update -= RefreshPF;
+        Service.Framework.Update -= WKSAutoInitiate;
+
         ECommonsMain.Dispose();
 
         WindowSystem.RemoveAllWindows();
@@ -76,13 +80,22 @@ public sealed class Plugin : IDalamudPlugin
             return;
         if (TryGetAddonByName<AtkUnitBase>("LookingForGroup", out var addon) && addon is not null && addon->IsVisible)
         {
-            var refreshBtn = addon->UldManager.SearchNodeById(47)->GetAsAtkComponentButton();
-
             if (IsKeyPressed(ECommons.Interop.LimitedKeys.F5))
             {
                 pfThrottleTime = Environment.TickCount64 + (pfRefreshSeconds * 1000);
                 Callback.Fire(addon, true, 17);
             }
+        }
+    }
+
+    private unsafe void WKSAutoInitiate(IFramework framework)
+    {
+        if (!Configuration.WksAutoInitiate)
+            return;
+
+        if (TryGetAddonByName<AtkUnitBase>("WKSMission", out var addon) && addon is not null && addon->IsVisible)
+        {
+            addon->GetButtonNodeById(94)->ClickAddonButton(addon);
         }
     }
 }

@@ -34,11 +34,18 @@ public class ConfigWindow : Window, IDisposable
     public override void Draw()
     {
         // can't ref a property, so use a local copy
-        var configValue = configuration.IsPressF5RefreshingPF;
-        if (ImGui.Checkbox("Press F5 to refresh party finder", ref configValue))
+        var IsPressF5RefreshingPF = configuration.IsPressF5RefreshingPF;
+        if (ImGui.Checkbox("Press F5 to refresh party finder", ref IsPressF5RefreshingPF))
         {
-            configuration.IsPressF5RefreshingPF = configValue;
+            configuration.IsPressF5RefreshingPF = IsPressF5RefreshingPF;
             // can save immediately on change, if you don't want to provide a "Save and Close" button
+            configuration.Save();
+        }
+        
+        var WksAutoInitiate = configuration.WksAutoInitiate;
+        if (ImGui.Checkbox("Auto initiate missions in Sinus Ardorum", ref WksAutoInitiate))
+        {
+            configuration.WksAutoInitiate = WksAutoInitiate;
             configuration.Save();
         }
     }

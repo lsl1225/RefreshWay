@@ -88,6 +88,8 @@ public sealed class Plugin : IDalamudPlugin
         }
     }
 
+    private bool isWksInitiateClicked = false;
+
     private unsafe void WKSAutoInitiate(IFramework framework)
     {
         if (!Configuration.WksAutoInitiate)
@@ -95,7 +97,31 @@ public sealed class Plugin : IDalamudPlugin
 
         if (TryGetAddonByName<AtkUnitBase>("WKSMission", out var addon) && addon is not null && addon->IsVisible)
         {
-            addon->GetButtonNodeById(94)->ClickAddonButton(addon);
+            if (!isWksInitiateClicked)
+            {
+                if (TryGetAddonByName<AtkUnitBase>("SelectYesno", out var yesNo) && addon is not null && addon->IsVisible)
+                {
+                    var text = yesNo->GetTextNodeById(2)->GetText();
+                    // FIXME: add multilanguage support
+                    if (text.ToString().Contains("Commence selected mission"))
+                    {
+                        return;
+                    }
+                }
+                isWksInitiateClicked = true;
+                framework.RunOnTick(() =>
+                {
+                    addon->GetButtonNodeById(94)->ClickAddonButton(addon);
+                    Service.PluginLog.Debug("WKS Mission Auto Initiated!");
+                }, delayTicks: 15);
+            }
+        }
+        else
+        {
+            if (isWksInitiateClicked)
+            {
+                isWksInitiateClicked = false;
+            }
         }
     }
 }

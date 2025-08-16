@@ -111,7 +111,7 @@ public sealed class Plugin : IDalamudPlugin
                 isWksInitiateClicked = true;
                 framework.RunOnTick(() =>
                 {
-                    addon->GetButtonNodeById(94)->ClickAddonButton(addon);
+                    addon->GetComponentButtonById(94)->ClickAddonButton(addon);
                     Service.PluginLog.Debug("WKS Mission Auto Initiated!");
                 }, delayTicks: 15);
             }

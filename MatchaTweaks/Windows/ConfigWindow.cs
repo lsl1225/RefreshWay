@@ -9,9 +9,6 @@ public class ConfigWindow : Window, IDisposable
 {
     private Configuration configuration;
 
-    // We give this window a constant ID using ###
-    // This allows for labels being dynamic, like "{FPS Counter}fps###XYZ counter window",
-    // and the window ID will always be "###XYZ counter window" for ImGui
     public ConfigWindow(Plugin plugin) : base("MatchaTweaks###matchatweaks")
     {
         Flags = ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoScrollbar |
@@ -39,13 +36,6 @@ public class ConfigWindow : Window, IDisposable
         {
             configuration.IsPressF5RefreshingPF = IsPressF5RefreshingPF;
             // can save immediately on change, if you don't want to provide a "Save and Close" button
-            configuration.Save();
-        }
-        
-        var WksAutoInitiate = configuration.WksAutoInitiate;
-        if (ImGui.Checkbox("Auto initiate missions in Sinus Ardorum", ref WksAutoInitiate))
-        {
-            configuration.WksAutoInitiate = WksAutoInitiate;
             configuration.Save();
         }
     }

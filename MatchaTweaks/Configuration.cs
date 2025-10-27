@@ -10,7 +10,6 @@ public class Configuration : IPluginConfiguration
     public int Version { get; set; } = 0;
 
     public bool IsPressF5RefreshingPF { get; set; } = true;
-    public bool WksAutoInitiate { get; set; } = false;
 
     // the below exist just to make saving less cumbersome
     public void Save()

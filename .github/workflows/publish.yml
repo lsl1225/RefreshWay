@@ -33,10 +33,10 @@ jobs:
             "$env:AppData\XIVLauncher\addon\Hooks\dev"
 
       - name: Restore
-        run: dotnet restore RefreshWay.csproj
+        run: dotnet restore ./RefreshWay/RefreshWay.csproj
 
       - name: Build
-        run: dotnet build RefreshWay.csproj --configuration Release --no-restore
+        run: dotnet build ./RefreshWay/RefreshWay.csproj --configuration Release --no-restore
 
       - name: Show build output
         shell: pwsh

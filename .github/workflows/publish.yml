@@ -41,11 +41,11 @@ jobs:
       - name: Show build output
         shell: pwsh
         run: |
-          Get-ChildItem "./bin/Release" -Recurse
+          Get-ChildItem "./RefreshWay/bin/Release" -Recurse
 
       - name: Upload to GitHub release
         run: |
-          gh release upload "${{ github.event.release.tag_name }}" "./bin/Release/RefreshWay/latest.zip"
+          gh release upload "${{ github.event.release.tag_name }}" "./RefreshWay/bin/Release/RefreshWay/latest.zip"
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash

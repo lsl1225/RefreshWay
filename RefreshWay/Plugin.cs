@@ -1,85 +1,51 @@
-using Dalamud.Game.Command;
-using Dalamud.Interface.Windowing;
+using Dalamud.Game.ClientState.Keys;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
-using ECommons;
-using ECommons.Automation;
-using ECommons.Automation.UIInput;
+using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using RefreshWay.Windows;
 using System;
-using static ECommons.GenericHelpers;
 
 namespace RefreshWay;
 
 public sealed class Plugin : IDalamudPlugin
 {
-    private const string CommandName = "/mtweaks";
+    private const int RefreshIntervalMs = 1000;
+    private readonly IFramework framework;
+    private readonly IGameGui gameGui;
+    private readonly IKeyState keyState;
+    private long nextRefreshTime;
 
-    public Configuration Configuration { get; init; }
-
-    public readonly WindowSystem WindowSystem = new("RefreshWay");
-    private ConfigWindow ConfigWindow { get; init; }
-    public IDalamudPluginInterface PluginInterface { get; init; }
-
-    public Plugin(IDalamudPluginInterface pluginInterface)
+    public Plugin(IFramework framework, IGameGui gameGui, IKeyState keyState)
     {
-        PluginInterface = pluginInterface;
-        Service.Initialize(pluginInterface);
-        ECommonsMain.Init(pluginInterface, this, Module.All);
-
-        Configuration = Service.PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
-
-        ConfigWindow = new ConfigWindow(this);
-
-        WindowSystem.AddWindow(ConfigWindow);
-
-        Service.CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
-        {
-            HelpMessage = "/mtweaks Change settings."
-        });
-
-        Service.PluginInterface.UiBuilder.Draw += DrawUI;
-
-        // This adds a button to the plugin installer entry of this plugin which allows
-        // to toggle the display status of the configuration ui
-        Service.PluginInterface.UiBuilder.OpenConfigUi += ToggleConfigUI;
-
-        Service.Framework.Update += RefreshPF;
+        this.framework = framework;
+        this.gameGui = gameGui;
+        this.keyState = keyState;
+        framework.Update += RefreshPF;
     }
 
     public void Dispose()
     {
-        Service.Framework.Update -= RefreshPF;
-        ECommonsMain.Dispose();
-
-        WindowSystem.RemoveAllWindows();
-        ConfigWindow.Dispose();
-        Service.CommandManager.RemoveHandler(CommandName);
+        framework.Update -= RefreshPF;
     }
-
-    private void OnCommand(string command, string args) => ToggleConfigUI();
-
-    private void DrawUI() => WindowSystem.Draw();
-
-    public void ToggleConfigUI() => ConfigWindow.Toggle();
-
-    private long pfThrottleTime = Environment.TickCount64;
-    private readonly long pfRefreshSeconds = 1;
 
     private unsafe void RefreshPF(IFramework framework)
     {
-        if (!Configuration.IsPressF5RefreshingPF)
+        var now = Environment.TickCount64;
+        if (now < nextRefreshTime || !keyState[VirtualKey.F5])
             return;
-        if (!(Environment.TickCount64 >= pfThrottleTime))
+
+        var addon = gameGui.GetAddonByName<AddonLookingForGroup>("LookingForGroup");
+        if (addon == null || !addon->IsVisible)
             return;
-        if (TryGetAddonByName<AtkUnitBase>("LookingForGroup", out var addon) && addon is not null && addon->IsVisible)
-        {
-            if (IsKeyPressed(ECommons.Interop.LimitedKeys.F5))
-            {
-                pfThrottleTime = Environment.TickCount64 + (pfRefreshSeconds * 1000);
-                Callback.Fire(addon, true, 17);
-            }
-        }
+
+        var button = addon->RefreshResultsButton;
+        if (button == null || !button->IsEnabled)
+            return;
+
+        nextRefreshTime = now + RefreshIntervalMs;
+        // Firing the callback directly skips the button's click sound.
+        button->PlaySoundEffect();
+        var action = new AtkValue { Type = AtkValueType.Int, Int = 17 };
+        addon->FireCallback(1, &action, true);
     }
 }

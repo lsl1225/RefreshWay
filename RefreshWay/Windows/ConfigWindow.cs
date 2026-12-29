@@ -3,13 +3,13 @@ using Dalamud.Bindings.ImGui;
 using System;
 using System.Numerics;
 
-namespace MatchaTweaks.Windows;
+namespace RefreshWay.Windows;
 
 public class ConfigWindow : Window, IDisposable
 {
     private Configuration configuration;
 
-    public ConfigWindow(Plugin plugin) : base("MatchaTweaks###matchatweaks")
+    public ConfigWindow(Plugin plugin) : base("RefreshWay###refreshway")
     {
         Flags = ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoScrollbar |
                 ImGuiWindowFlags.NoScrollWithMouse;

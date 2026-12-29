@@ -6,11 +6,11 @@ using ECommons;
 using ECommons.Automation;
 using ECommons.Automation.UIInput;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using MatchaTweaks.Windows;
+using RefreshWay.Windows;
 using System;
 using static ECommons.GenericHelpers;
 
-namespace MatchaTweaks;
+namespace RefreshWay;
 
 public sealed class Plugin : IDalamudPlugin
 {
@@ -18,7 +18,7 @@ public sealed class Plugin : IDalamudPlugin
 
     public Configuration Configuration { get; init; }
 
-    public readonly WindowSystem WindowSystem = new("MatchaTweaks");
+    public readonly WindowSystem WindowSystem = new("RefreshWay");
     private ConfigWindow ConfigWindow { get; init; }
     public IDalamudPluginInterface PluginInterface { get; init; }
 
